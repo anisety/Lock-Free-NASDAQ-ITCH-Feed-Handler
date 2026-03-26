@@ -1,0 +1,3 @@
+/workspaces/Lock-Free-NASDAQ-ITCH-Feed-Handler/build/CMakeFiles/itch5_spsc_benchmark.dir
+/workspaces/Lock-Free-NASDAQ-ITCH-Feed-Handler/build/CMakeFiles/edit_cache.dir
+/workspaces/Lock-Free-NASDAQ-ITCH-Feed-Handler/build/CMakeFiles/rebuild_cache.dir
