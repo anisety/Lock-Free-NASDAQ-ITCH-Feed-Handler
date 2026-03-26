@@ -1,0 +1,1 @@
+/usr/bin/c++ -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer -g CMakeFiles/itch5_spsc_tests.dir/src/main.cpp.o CMakeFiles/itch5_spsc_tests.dir/src/itch_parser.cpp.o -o itch5_spsc_tests  -lpthread 

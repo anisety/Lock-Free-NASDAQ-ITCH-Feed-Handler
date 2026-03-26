@@ -129,12 +129,66 @@ itch5_spsc_benchmark/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/itch5_spsc_benchmark.dir/build.make CMakeFiles/itch5_spsc_benchmark.dir/build
 .PHONY : itch5_spsc_benchmark/fast
 
+#=============================================================================
+# Target rules for targets named itch5_spsc_tests
+
+# Build rule for target.
+itch5_spsc_tests: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 itch5_spsc_tests
+.PHONY : itch5_spsc_tests
+
+# fast build rule for target.
+itch5_spsc_tests/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/itch5_spsc_tests.dir/build.make CMakeFiles/itch5_spsc_tests.dir/build
+.PHONY : itch5_spsc_tests/fast
+
+#=============================================================================
+# Target rules for targets named check
+
+# Build rule for target.
+check: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 check
+.PHONY : check
+
+# fast build rule for target.
+check/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/check.dir/build.make CMakeFiles/check.dir/build
+.PHONY : check/fast
+
+src/itch_parser.o: src/itch_parser.cpp.o
+.PHONY : src/itch_parser.o
+
+# target to build an object file
+src/itch_parser.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/itch5_spsc_benchmark.dir/build.make CMakeFiles/itch5_spsc_benchmark.dir/src/itch_parser.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/itch5_spsc_tests.dir/build.make CMakeFiles/itch5_spsc_tests.dir/src/itch_parser.cpp.o
+.PHONY : src/itch_parser.cpp.o
+
+src/itch_parser.i: src/itch_parser.cpp.i
+.PHONY : src/itch_parser.i
+
+# target to preprocess a source file
+src/itch_parser.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/itch5_spsc_benchmark.dir/build.make CMakeFiles/itch5_spsc_benchmark.dir/src/itch_parser.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/itch5_spsc_tests.dir/build.make CMakeFiles/itch5_spsc_tests.dir/src/itch_parser.cpp.i
+.PHONY : src/itch_parser.cpp.i
+
+src/itch_parser.s: src/itch_parser.cpp.s
+.PHONY : src/itch_parser.s
+
+# target to generate assembly for a file
+src/itch_parser.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/itch5_spsc_benchmark.dir/build.make CMakeFiles/itch5_spsc_benchmark.dir/src/itch_parser.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/itch5_spsc_tests.dir/build.make CMakeFiles/itch5_spsc_tests.dir/src/itch_parser.cpp.s
+.PHONY : src/itch_parser.cpp.s
+
 src/main.o: src/main.cpp.o
 .PHONY : src/main.o
 
 # target to build an object file
 src/main.cpp.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/itch5_spsc_benchmark.dir/build.make CMakeFiles/itch5_spsc_benchmark.dir/src/main.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/itch5_spsc_tests.dir/build.make CMakeFiles/itch5_spsc_tests.dir/src/main.cpp.o
 .PHONY : src/main.cpp.o
 
 src/main.i: src/main.cpp.i
@@ -143,6 +197,7 @@ src/main.i: src/main.cpp.i
 # target to preprocess a source file
 src/main.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/itch5_spsc_benchmark.dir/build.make CMakeFiles/itch5_spsc_benchmark.dir/src/main.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/itch5_spsc_tests.dir/build.make CMakeFiles/itch5_spsc_tests.dir/src/main.cpp.i
 .PHONY : src/main.cpp.i
 
 src/main.s: src/main.cpp.s
@@ -151,6 +206,7 @@ src/main.s: src/main.cpp.s
 # target to generate assembly for a file
 src/main.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/itch5_spsc_benchmark.dir/build.make CMakeFiles/itch5_spsc_benchmark.dir/src/main.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/itch5_spsc_tests.dir/build.make CMakeFiles/itch5_spsc_tests.dir/src/main.cpp.s
 .PHONY : src/main.cpp.s
 
 # Help Target
@@ -161,7 +217,12 @@ help:
 	@echo "... depend"
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
+	@echo "... check"
 	@echo "... itch5_spsc_benchmark"
+	@echo "... itch5_spsc_tests"
+	@echo "... src/itch_parser.o"
+	@echo "... src/itch_parser.i"
+	@echo "... src/itch_parser.s"
 	@echo "... src/main.o"
 	@echo "... src/main.i"
 	@echo "... src/main.s"

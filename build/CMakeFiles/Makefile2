@@ -64,6 +64,7 @@ CMAKE_BINARY_DIR = /workspaces/Lock-Free-NASDAQ-ITCH-Feed-Handler/build
 
 # The main recursive "all" target.
 all: CMakeFiles/itch5_spsc_benchmark.dir/all
+all: CMakeFiles/itch5_spsc_tests.dir/all
 .PHONY : all
 
 # The main recursive "preinstall" target.
@@ -72,6 +73,8 @@ preinstall:
 
 # The main recursive "clean" target.
 clean: CMakeFiles/itch5_spsc_benchmark.dir/clean
+clean: CMakeFiles/itch5_spsc_tests.dir/clean
+clean: CMakeFiles/check.dir/clean
 .PHONY : clean
 
 #=============================================================================
@@ -81,12 +84,12 @@ clean: CMakeFiles/itch5_spsc_benchmark.dir/clean
 CMakeFiles/itch5_spsc_benchmark.dir/all:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/itch5_spsc_benchmark.dir/build.make CMakeFiles/itch5_spsc_benchmark.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/itch5_spsc_benchmark.dir/build.make CMakeFiles/itch5_spsc_benchmark.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/workspaces/Lock-Free-NASDAQ-ITCH-Feed-Handler/build/CMakeFiles --progress-num=1,2 "Built target itch5_spsc_benchmark"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/workspaces/Lock-Free-NASDAQ-ITCH-Feed-Handler/build/CMakeFiles --progress-num=1,2,3 "Built target itch5_spsc_benchmark"
 .PHONY : CMakeFiles/itch5_spsc_benchmark.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/itch5_spsc_benchmark.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /workspaces/Lock-Free-NASDAQ-ITCH-Feed-Handler/build/CMakeFiles 2
+	$(CMAKE_COMMAND) -E cmake_progress_start /workspaces/Lock-Free-NASDAQ-ITCH-Feed-Handler/build/CMakeFiles 3
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/itch5_spsc_benchmark.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /workspaces/Lock-Free-NASDAQ-ITCH-Feed-Handler/build/CMakeFiles 0
 .PHONY : CMakeFiles/itch5_spsc_benchmark.dir/rule
@@ -99,6 +102,58 @@ itch5_spsc_benchmark: CMakeFiles/itch5_spsc_benchmark.dir/rule
 CMakeFiles/itch5_spsc_benchmark.dir/clean:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/itch5_spsc_benchmark.dir/build.make CMakeFiles/itch5_spsc_benchmark.dir/clean
 .PHONY : CMakeFiles/itch5_spsc_benchmark.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/itch5_spsc_tests.dir
+
+# All Build rule for target.
+CMakeFiles/itch5_spsc_tests.dir/all:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/itch5_spsc_tests.dir/build.make CMakeFiles/itch5_spsc_tests.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/itch5_spsc_tests.dir/build.make CMakeFiles/itch5_spsc_tests.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/workspaces/Lock-Free-NASDAQ-ITCH-Feed-Handler/build/CMakeFiles --progress-num=4,5,6 "Built target itch5_spsc_tests"
+.PHONY : CMakeFiles/itch5_spsc_tests.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/itch5_spsc_tests.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /workspaces/Lock-Free-NASDAQ-ITCH-Feed-Handler/build/CMakeFiles 3
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/itch5_spsc_tests.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /workspaces/Lock-Free-NASDAQ-ITCH-Feed-Handler/build/CMakeFiles 0
+.PHONY : CMakeFiles/itch5_spsc_tests.dir/rule
+
+# Convenience name for target.
+itch5_spsc_tests: CMakeFiles/itch5_spsc_tests.dir/rule
+.PHONY : itch5_spsc_tests
+
+# clean rule for target.
+CMakeFiles/itch5_spsc_tests.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/itch5_spsc_tests.dir/build.make CMakeFiles/itch5_spsc_tests.dir/clean
+.PHONY : CMakeFiles/itch5_spsc_tests.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/check.dir
+
+# All Build rule for target.
+CMakeFiles/check.dir/all: CMakeFiles/itch5_spsc_tests.dir/all
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/check.dir/build.make CMakeFiles/check.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/check.dir/build.make CMakeFiles/check.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/workspaces/Lock-Free-NASDAQ-ITCH-Feed-Handler/build/CMakeFiles --progress-num= "Built target check"
+.PHONY : CMakeFiles/check.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/check.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /workspaces/Lock-Free-NASDAQ-ITCH-Feed-Handler/build/CMakeFiles 3
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/check.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /workspaces/Lock-Free-NASDAQ-ITCH-Feed-Handler/build/CMakeFiles 0
+.PHONY : CMakeFiles/check.dir/rule
+
+# Convenience name for target.
+check: CMakeFiles/check.dir/rule
+.PHONY : check
+
+# clean rule for target.
+CMakeFiles/check.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/check.dir/build.make CMakeFiles/check.dir/clean
+.PHONY : CMakeFiles/check.dir/clean
 
 #=============================================================================
 # Special targets to cleanup operation of make.

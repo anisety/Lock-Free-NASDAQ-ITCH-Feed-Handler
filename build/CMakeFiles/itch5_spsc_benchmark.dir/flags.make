@@ -6,5 +6,5 @@ CXX_DEFINES =
 
 CXX_INCLUDES = 
 
-CXX_FLAGS = -std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic
+CXX_FLAGS = -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer -g -std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic
 

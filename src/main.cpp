@@ -1,172 +1,136 @@
-#include <array>
-#include <atomic>
+#include "itch_parser.h"
+#include "spsc_ring_buffer.h"
+
+#include <algorithm>
+#include <any>
+#include <cassert>
 #include <chrono>
-#include <cstdint>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <memory>
 #include <optional>
 #include <string>
 #include <thread>
-#include <tuple>
-#include <vector>
 
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
-struct AddOrder {
-    uint64_t order_ref;
-    char side;
-    uint32_t shares;
-    char stock[8];
-    uint32_t price;
-};
+static void run_unit_tests() {
+    using namespace std;
 
-struct OrderExecuted {
-    uint64_t order_ref;
-    uint32_t executed_shares;
-    uint64_t match_number;
-};
+    // ITCH parser A message
+    array<char, ItchParser::kSizeA> a_msg{};
+    a_msg[0] = 'A';
+    uint64_t a_ref = 123456789;
+    char side = 'B';
+    uint32_t a_shares = 500;
+    char stock[8] = {'T','S','L','A',' ',' ',' ',' '};
+    uint32_t a_price = 25000;
 
-struct ParsedMessage {
-    char type;
-    union {
-        AddOrder add;
-        OrderExecuted exec;
-    } payload;
-};
+    memcpy(a_msg.data()+1, &a_ref, sizeof(a_ref));
+    a_msg[9] = side;
+    memcpy(a_msg.data()+10, &a_shares, sizeof(a_shares));
+    memcpy(a_msg.data()+14, stock, 8);
+    memcpy(a_msg.data()+22, &a_price, sizeof(a_price));
 
-class ItchParser {
-public:
-    static constexpr size_t kSizeA = 1 + 8 + 1 + 4 + 8 + 4;
-    static constexpr size_t kSizeE = 1 + 8 + 4 + 8;
+    ParsedMessage parsed{};
+    size_t consumed = 0;
+    bool ok = ItchParser::parse(a_msg.data(), a_msg.size(), parsed, consumed);
+    assert(ok);
+    assert(consumed == ItchParser::kSizeA);
+    assert(parsed.type == 'A');
+    assert(parsed.payload.add.order_ref == a_ref);
+    assert(parsed.payload.add.side == side);
+    assert(parsed.payload.add.shares == a_shares);
+    assert(memcmp(parsed.payload.add.stock, stock, 8) == 0);
+    assert(parsed.payload.add.price == a_price);
 
-    static bool parse(const char* ptr, size_t avail, ParsedMessage& out, size_t& consumed) {
-        if (avail < 1) return false;
-        const char t = ptr[0];
-        if (t == 'A') {
-            if (avail < kSizeA) return false;
-            out.type = 'A';
-            const char* p = ptr + 1;
-            std::memcpy(&out.payload.add.order_ref, p, sizeof(uint64_t));
-            p += 8;
-            out.payload.add.side = *p++;
-            std::memcpy(&out.payload.add.shares, p, sizeof(uint32_t));
-            p += 4;
-            std::memcpy(out.payload.add.stock, p, 8);
-            p += 8;
-            std::memcpy(&out.payload.add.price, p, sizeof(uint32_t));
-            p += 4;
-            consumed = kSizeA;
-            return true;
-        }
-        if (t == 'E') {
-            if (avail < kSizeE) return false;
-            out.type = 'E';
-            const char* p = ptr + 1;
-            std::memcpy(&out.payload.exec.order_ref, p, sizeof(uint64_t));
-            p += 8;
-            std::memcpy(&out.payload.exec.executed_shares, p, sizeof(uint32_t));
-            p += 4;
-            std::memcpy(&out.payload.exec.match_number, p, sizeof(uint64_t));
-            p += 8;
-            consumed = kSizeE;
-            return true;
-        }
-        return false;
+    // ITCH parser E message
+    array<char, ItchParser::kSizeE> e_msg{};
+    e_msg[0] = 'E';
+    uint64_t e_ref = 987654321;
+    uint32_t e_shares = 250;
+    uint64_t e_match = 0xCAFEBABE1234ULL;
+    memcpy(e_msg.data()+1, &e_ref, sizeof(e_ref));
+    memcpy(e_msg.data()+9, &e_shares, sizeof(e_shares));
+    memcpy(e_msg.data()+13, &e_match, sizeof(e_match));
+
+    ok = ItchParser::parse(e_msg.data(), e_msg.size(), parsed, consumed);
+    assert(ok);
+    assert(consumed == ItchParser::kSizeE);
+    assert(parsed.type == 'E');
+    assert(parsed.payload.exec.order_ref == e_ref);
+    assert(parsed.payload.exec.executed_shares == e_shares);
+    assert(parsed.payload.exec.match_number == e_match);
+
+    // SPSC ring buffer
+    SpscRingBuffer<uint64_t, 1 << 4> ring;
+    for (uint64_t i = 0; i < 8; ++i) {
+        bool pushed = ring.push(i);
+        assert(pushed);
     }
-};
-
-template <typename T, size_t Capacity>
-class SpscRingBuffer {
-    static_assert((Capacity & (Capacity - 1)) == 0, "Capacity must be power of two");
-
-public:
-    SpscRingBuffer() noexcept = default;
-
-    bool push(const T& item) noexcept {
-        const size_t head = write_index_.load(std::memory_order_relaxed);
-        const size_t next_head = (head + 1) & mask_;
-        const size_t tail = read_index_.load(std::memory_order_acquire);
-        if (next_head == tail) {
-            return false;
-        }
-        buffer_[head] = item;
-        write_index_.store(next_head, std::memory_order_release);
-        return true;
+    for (uint64_t i = 0; i < 8; ++i) {
+        uint64_t out;
+        bool popped = ring.pop(out);
+        assert(popped);
+        assert(out == i);
     }
 
-    bool pop(T& item) noexcept {
-        const size_t tail = read_index_.load(std::memory_order_relaxed);
-        const size_t head = write_index_.load(std::memory_order_acquire);
-        if (tail == head) {
-            return false;
-        }
-        item = buffer_[tail];
-        read_index_.store((tail + 1) & mask_, std::memory_order_release);
-        return true;
+    cout << "Unit tests passed.\n";
+}
+
+static void write_sample_file(const std::filesystem::path& path, size_t message_count) {
+    std::ofstream out(path, std::ios::binary | std::ios::trunc);
+    if (!out) {
+        throw std::runtime_error("Failed to create temp file");
     }
 
-private:
-    static constexpr size_t mask_ = Capacity - 1;
-    alignas(64) std::atomic<size_t> write_index_{0};
-    alignas(64) std::atomic<size_t> read_index_{0};
-    T buffer_[Capacity];
-};
+    for (size_t i = 0; i < message_count; ++i) {
+        if ((i & 1) == 0) {
+            char msg[ItchParser::kSizeA];
+            msg[0] = 'A';
+            uint64_t ref = i + 1000;
+            memcpy(msg + 1, &ref, sizeof(ref));
+            msg[9] = (i % 2 == 0) ? 'B' : 'S';
+            uint32_t shares = 100 + (i % 1000);
+            memcpy(msg + 10, &shares, sizeof(shares));
+            char stock[8] = {'N','A','S','D','A','Q',' ',' '};
+            memcpy(msg + 14, stock, 8);
+            uint32_t price = 10000 + (i % 1000);
+            memcpy(msg + 22, &price, sizeof(price));
+            out.write(msg, ItchParser::kSizeA);
+        } else {
+            char msg[ItchParser::kSizeE];
+            msg[0] = 'E';
+            uint64_t ref = i + 1000;
+            memcpy(msg + 1, &ref, sizeof(ref));
+            uint32_t exec = 10 + (i % 500);
+            memcpy(msg + 9, &exec, sizeof(exec));
+            uint64_t match = 0x100000000ULL + i;
+            memcpy(msg + 13, &match, sizeof(match));
+            out.write(msg, ItchParser::kSizeE);
+        }
+    }
+}
 
-int main() {
-    constexpr size_t messages_count = 1'000'000;
+static int run_benchmark(size_t message_count) {
     const std::filesystem::path temp_path = "/tmp/itch5_mmap_data.bin";
 
-    {
-        std::ofstream out(temp_path, std::ios::binary | std::ios::trunc);
-        if (!out) {
-            std::cerr << "Failed to create temp file.\n";
-            return 1;
-        }
-        out.seekp(0, std::ios::beg);
-
-        for (size_t i = 0; i < messages_count; ++i) {
-            if ((i & 1) == 0) {
-                char msg[ItchParser::kSizeA];
-                msg[0] = 'A';
-                uint64_t ref = i + 1000;
-                std::memcpy(msg + 1, &ref, sizeof(ref));
-                msg[9] = (i % 2 == 0) ? 'B' : 'S';
-                uint32_t shares = 100 + (i % 1000);
-                std::memcpy(msg + 10, &shares, sizeof(shares));
-                char stock[8] = {'N','A','S','D','A','Q',' ',' '};
-                std::memcpy(msg + 14, stock, 8);
-                uint32_t price = 10000 + (i % 1000);
-                std::memcpy(msg + 22, &price, sizeof(price));
-                out.write(msg, ItchParser::kSizeA);
-            } else {
-                char msg[ItchParser::kSizeE];
-                msg[0] = 'E';
-                uint64_t ref = i + 1000;
-                std::memcpy(msg + 1, &ref, sizeof(ref));
-                uint32_t exec = 10 + (i % 500);
-                std::memcpy(msg + 9, &exec, sizeof(exec));
-                uint64_t match = 0x100000000 + i;
-                std::memcpy(msg + 13, &match, sizeof(match));
-                out.write(msg, ItchParser::kSizeE);
-            }
-        }
-        out.close();
-    }
+    write_sample_file(temp_path, message_count);
 
     int fd = open(temp_path.c_str(), O_RDONLY);
     if (fd < 0) {
-        std::perror("open");
+        perror("open");
         return 1;
     }
 
     struct stat st;
     if (fstat(fd, &st) != 0) {
-        std::perror("fstat");
+        perror("fstat");
         close(fd);
         return 1;
     }
@@ -174,25 +138,24 @@ int main() {
     size_t file_size = static_cast<size_t>(st.st_size);
     void* map = mmap(nullptr, file_size, PROT_READ, MAP_PRIVATE, fd, 0);
     if (map == MAP_FAILED) {
-        std::perror("mmap");
+        perror("mmap");
         close(fd);
         return 1;
     }
-
     close(fd);
 
     auto data = static_cast<const char*>(map);
 
     using Buffer = SpscRingBuffer<ParsedMessage, 1 << 20>;
-    Buffer ring;
+    auto ring = std::make_unique<Buffer>();
 
     std::atomic<bool> done{false};
     std::atomic<size_t> consumed_count{0};
 
     std::thread consumer([&]() {
         ParsedMessage msg;
-        while (consumed_count.load(std::memory_order_relaxed) < messages_count) {
-            if (ring.pop(msg)) {
+        while (consumed_count.load(std::memory_order_relaxed) < message_count) {
+            if (ring->pop(msg)) {
                 consumed_count.fetch_add(1, std::memory_order_relaxed);
             }
         }
@@ -204,7 +167,7 @@ int main() {
     size_t offset = 0;
     size_t produced = 0;
 
-    while (produced < messages_count && offset < file_size) {
+    while (produced < message_count && offset < file_size) {
         ParsedMessage msg;
         size_t consumed;
         if (!ItchParser::parse(data + offset, file_size - offset, msg, consumed)) {
@@ -212,8 +175,8 @@ int main() {
             break;
         }
 
-        while (!ring.push(msg)) {
-            // spin
+        while (!ring->push(msg)) {
+            std::this_thread::yield();
         }
 
         offset += consumed;
@@ -236,5 +199,34 @@ int main() {
     std::cout << "Avg per message: " << avg_ns << " ns\n";
 
     consumer.join();
+
     return 0;
+}
+
+int main(int argc, char* argv[]) {
+    size_t messages_count = 1'000'000;
+    bool run_tests = false;
+
+    for (int i = 1; i < argc; ++i) {
+        std::string arg = argv[i];
+        if (arg == "--mode=test" || arg == "--test") {
+            run_tests = true;
+        } else if (arg.rfind("--mode=", 0) == 0) {
+            std::string mode = arg.substr(7);
+            if (mode == "benchmark") {
+                run_tests = false;
+            } else if (mode == "test") {
+                run_tests = true;
+            }
+        } else if (arg.rfind("--count=", 0) == 0) {
+            messages_count = stoull(arg.substr(8));
+        }
+    }
+
+    if (run_tests) {
+        run_unit_tests();
+        return 0;
+    }
+
+    return run_benchmark(messages_count);
 }

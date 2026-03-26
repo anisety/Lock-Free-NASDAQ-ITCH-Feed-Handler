@@ -1,4 +1,6 @@
 file(REMOVE_RECURSE
+  "CMakeFiles/itch5_spsc_benchmark.dir/src/itch_parser.cpp.o"
+  "CMakeFiles/itch5_spsc_benchmark.dir/src/itch_parser.cpp.o.d"
   "CMakeFiles/itch5_spsc_benchmark.dir/src/main.cpp.o"
   "CMakeFiles/itch5_spsc_benchmark.dir/src/main.cpp.o.d"
   "itch5_spsc_benchmark"

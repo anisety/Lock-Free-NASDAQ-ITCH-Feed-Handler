@@ -1,1 +1,1 @@
-/usr/bin/c++ CMakeFiles/itch5_spsc_benchmark.dir/src/main.cpp.o -o itch5_spsc_benchmark  -lpthread 
+/usr/bin/c++ -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer -g CMakeFiles/itch5_spsc_benchmark.dir/src/main.cpp.o CMakeFiles/itch5_spsc_benchmark.dir/src/itch_parser.cpp.o -o itch5_spsc_benchmark  -lpthread 

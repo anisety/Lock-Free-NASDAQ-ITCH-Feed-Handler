@@ -8,6 +8,7 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
+  "/workspaces/Lock-Free-NASDAQ-ITCH-Feed-Handler/src/itch_parser.cpp" "CMakeFiles/itch5_spsc_benchmark.dir/src/itch_parser.cpp.o" "gcc" "CMakeFiles/itch5_spsc_benchmark.dir/src/itch_parser.cpp.o.d"
   "/workspaces/Lock-Free-NASDAQ-ITCH-Feed-Handler/src/main.cpp" "CMakeFiles/itch5_spsc_benchmark.dir/src/main.cpp.o" "gcc" "CMakeFiles/itch5_spsc_benchmark.dir/src/main.cpp.o.d"
   )
 
